@@ -26,9 +26,21 @@ jobs:
   appstore:
     # Pick the ios branch in "Run workflow"; main has no iPhone widget code.
     if: github.ref == 'refs/heads/ios'
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
+
+      # App Store Connect only accepts builds made with Xcode 26 or later
+      # (Xcode 27 or later from April 2027). Use the newest Xcode on the runner.
+      - name: Pick the newest Xcode
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode_*.app
+          xc=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$xc/Contents/Developer"
+          xcodebuild -version
+          major=$(xcodebuild -version | awk '/^Xcode/ {split($2,v,"."); print v[1]}')
+          [ "$major" -ge 26 ] || { echo "::error::Newest Xcode here is $major; App Store Connect needs 26 or later."; exit 1; }
 
       - uses: actions/setup-node@v4
         with:
