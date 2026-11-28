@@ -203,7 +203,7 @@ enum Loader {
     }
 
     private static func get(_ url: URL, headers: [String: String] = [:]) async -> Data? {
-        var req = URLRequest(url: url, timeoutInterval: 15)
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
         guard let result = try? await URLSession.shared.data(for: req),
               let http = result.1 as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }

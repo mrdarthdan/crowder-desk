@@ -25,10 +25,12 @@ struct DeskProvider: TimelineProvider {
         Task {
             let snap = await Loader.load()
             let now = Date()
-            // Same data, re-drawn every 15 minutes so the light window and story stay current;
-            // new data after 30 minutes (iOS may stretch that out to save battery).
+            // Re-drawn every 15 minutes so the light window and story stay current. New data is
+            // asked for after 15 minutes, so outings planned in Shoot Planner and tasks added in
+            // Blog Plan show up without opening Crowder Desk (iOS may stretch that out to save
+            // battery; opening Crowder Desk refreshes the widgets right away).
             let entries = (0..<4).map { DeskEntry(date: now.addingTimeInterval(Double($0) * 900), snap: snap) }
-            completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(1800))))
+            completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(900))))
         }
     }
 }

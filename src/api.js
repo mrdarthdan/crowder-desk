@@ -116,6 +116,14 @@ export async function openAppOrWeb(scheme, webUrl) {
   }, 1500);
 }
 
+/** iPhone: has the home and lock screen widgets fetch fresh data now. No-op elsewhere. */
+let lastWidgetReload = 0;
+export function reloadWidgets() {
+  if (!(inTauri && isMobile) || Date.now() - lastWidgetReload < 30000) return;
+  lastWidgetReload = Date.now();
+  tauri.core.invoke('reload_widgets').catch((e) => console.warn('reload_widgets', e));
+}
+
 export function currentWindow() {
   return inTauri ? tauri.window.getCurrentWindow() : null;
 }

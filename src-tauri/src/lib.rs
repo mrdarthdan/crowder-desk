@@ -115,6 +115,18 @@ mod shared {
     }
 }
 
+/// iPhone: asks iOS to redraw the home and lock screen widgets now (ios-app/Sources/WidgetReload.swift).
+#[tauri::command]
+fn reload_widgets() {
+    #[cfg(target_os = "ios")]
+    {
+        extern "C" {
+            fn crowder_reload_widgets();
+        }
+        unsafe { crowder_reload_widgets() };
+    }
+}
+
 /// Which App Group the widget data goes to, or null when the app wasn't given one.
 #[tauri::command]
 fn shared_group() -> Option<String> {
@@ -455,7 +467,7 @@ pub fn run() {
             open_recipe, vault_info, append_note,
             secret_get, secret_set, secret_delete,
             check_update, install_update,
-            shared_group, shared_read, shared_write
+            shared_group, shared_read, shared_write, reload_widgets
         ]);
     #[cfg(desktop)]
     let builder = builder

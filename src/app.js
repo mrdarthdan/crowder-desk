@@ -1,5 +1,5 @@
 import {
-  inTauri, isMobile, vaultName, sendNoteToObsidian, setSharedSettings, sharedGroupName, loadSettings, saveSettings, store, cache, openUrl, openAppOrWeb, currentWindow,
+  inTauri, isMobile, vaultName, sendNoteToObsidian, setSharedSettings, sharedGroupName, loadSettings, saveSettings, store, cache, openUrl, openAppOrWeb, reloadWidgets, currentWindow,
   signIn, signOut, signedIn, sessionEmail, userId, initSecrets, getSecret, setSecret,
   fetchWeather, searchPlaces, fetchTasks, setTaskDone,
   fetchRecipeIndex, fetchSections, fetchFavorites, fetchBriefing,
@@ -67,6 +67,10 @@ function initChrome() {
     if (e.key === 'F5') { e.preventDefault(); refreshAll(true); }
   });
   window.addEventListener('focus', tick);
+  // iPhone: coming back to the app (e.g. after planning an outing in Shoot Planner) refreshes the widgets.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { reloadWidgets(); tick(); }
+  });
   // Back online (e.g. after sleep or a Wi-Fi drop): refresh whatever is showing saved data.
   window.addEventListener('online', () => {
     for (const k of Object.keys(EVERY)) if ($(`#card-${k}`).classList.contains('stale')) state.last[k] = 0;
@@ -158,6 +162,7 @@ async function refreshAll(manual = false) {
   await Promise.allSettled(jobs);
   btn.classList.remove('spin');
   $('#foot').textContent = `Updated ${TIME_FMT.format(new Date())}`;
+  reloadWidgets(); // iPhone: the widgets pick up new outings and tasks too
   if (manual) applyLook();
 }
 

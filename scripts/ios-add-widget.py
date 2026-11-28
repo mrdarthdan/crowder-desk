@@ -8,6 +8,8 @@ Tauri has no setting for app extensions, so this edits gen/apple/project.yml:
 - gives the app and the widget the App Group they share data through
   (ios-widget/*.entitlements; the workflow ad-hoc signs with them so sideloading
   tools see the request)
+- adds ios-app/Sources (Swift the app itself needs, e.g. reloading the widgets) to the
+  app target
 """
 import pathlib, plistlib, re, sys
 
@@ -35,6 +37,22 @@ bundle_id = (bid.group(1) if bid else "com.crowder.desk") + ".widget"
 if text.count("\n    dependencies:\n") != 1:
     sys.exit("Expected exactly one dependencies list in project.yml")
 text = text.replace("\n    dependencies:\n", "\n    dependencies:\n      - target: CrowderDeskWidget\n        embed: true\n", 1)
+
+# 1b) the app's own Swift (ios-app/Sources), compiled into the app target next to Tauri's code.
+start = text.index(m.group(0))
+nxt = re.search(r"^  \S+:\s*$", text[start + len(m.group(0)):], re.M)
+end = start + len(m.group(0)) + (nxt.start() if nxt else len(text) - start - len(m.group(0)))
+block = text[start:end]
+if "\n    sources:\n" not in block:
+    sys.exit("Couldn't find the app target's sources in project.yml")
+block = block.replace("\n    sources:\n", "\n    sources:\n      - path: ../../../ios-app/Sources\n", 1)
+block = block.replace("\n    dependencies:\n", "\n    dependencies:\n      - sdk: WidgetKit.framework\n", 1)
+if "SWIFT_VERSION" not in block:
+    if "\n    settings:\n      base:\n" in block:
+        block = block.replace("\n    settings:\n      base:\n", "\n    settings:\n      base:\n        SWIFT_VERSION: \"5.0\"\n", 1)
+    else:
+        sys.exit("Couldn't find the app target's settings in project.yml")
+text = text[:start] + block + text[end:]
 
 # 2) the widget target (targets: is the last top-level key in Tauri's template).
 text = text.rstrip("\n") + f"""
