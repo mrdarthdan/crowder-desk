@@ -364,3 +364,6 @@ html.mobile, .mobile body { background: #141218; }
 .mobile input, .mobile select, .mobile textarea { font-size: 16px; }
 .mobile .recipe-page .rp { padding: calc(14px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom)); }
 .rp-back { margin-bottom: 14px; }
+
+/* Shoot Planner card: tap anywhere to open the planner. */
+#shoot-body[data-open] { cursor: pointer; }

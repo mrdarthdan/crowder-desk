@@ -5,6 +5,8 @@ import { rest } from './api.js';
 import * as Sky from './shootsky.js';
 
 export const SHOOT_URL = 'https://darthdan.vpages.site/shoot-planner/';
+/** The Shoot Planner iPhone app's URL scheme (registered by its iOS build). */
+export const SHOOT_APP = 'shootplanner://';
 export const SESSIONS = { sunrise: 'Sunrise', sunset: 'Sunset', blue: 'Blue hour', night: 'Night sky' };
 
 const sessionsFor = (spot) => {

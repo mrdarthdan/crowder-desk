@@ -1,5 +1,5 @@
 import {
-  inTauri, isMobile, vaultName, sendNoteToObsidian, setSharedSettings, sharedGroupName, loadSettings, saveSettings, store, cache, openUrl, currentWindow,
+  inTauri, isMobile, vaultName, sendNoteToObsidian, setSharedSettings, sharedGroupName, loadSettings, saveSettings, store, cache, openUrl, openAppOrWeb, currentWindow,
   signIn, signOut, signedIn, sessionEmail, userId, initSecrets, getSecret, setSecret,
   fetchWeather, searchPlaces, fetchTasks, setTaskDone,
   fetchRecipeIndex, fetchSections, fetchFavorites, fetchBriefing,
@@ -9,7 +9,7 @@ import {
 } from './api.js';
 import { weatherInfo, ui } from './icons.js';
 import { sunTimes, moonIllumination, moonTimes, phaseName, moonSvg, colorOutlook } from './sky.js';
-import { fetchShoot, upcoming, verdict, SESSIONS, SHOOT_URL } from './shoot.js';
+import { fetchShoot, upcoming, verdict, SESSIONS, SHOOT_URL, SHOOT_APP } from './shoot.js';
 
 const JOBTRACKER_URL = 'https://darthdan.vpages.site/job-tracker/';
 
@@ -55,6 +55,7 @@ function initChrome() {
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-open]');
     if (!t) return;
+    if (t.dataset.open === 'shoot') return openAppOrWeb(SHOOT_APP, SHOOT_URL);
     const map = { blogplan: BLOGPLAN_URL, kitchen: KITCHEN_URL, picket: PICKET_URL, jobtracker: JOBTRACKER_URL };
     openUrl(map[t.dataset.open] || t.dataset.open);
   });
@@ -407,6 +408,7 @@ function renderLight() {
 function loadShoot() {
   const body = $('#shoot-body');
   if (!signedIn()) {
+    delete body.dataset.open;
     body.innerHTML = `<div class="signin-cta"><span>Sign in to see tonight's best light at your spots.</span>
       <button class="btn primary" id="shoot-signin">Sign in</button></div>`;
     $('#shoot-signin').addEventListener('click', openSettings);
@@ -472,6 +474,7 @@ function renderShoot() {
       <small>Packed ${packed}/${o.packing.length}${shots ? ` · ${shots} shot${shots === 1 ? '' : 's'} planned` : ''}</small></div>`;
   }
   body.innerHTML = html;
+  body.dataset.open = 'shoot'; // tapping the card opens the planner (the app on iPhone)
 }
 
 /* ================= quick note (Obsidian) ================= */

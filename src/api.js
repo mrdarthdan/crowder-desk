@@ -84,6 +84,38 @@ export async function openUrl(url) {
   window.open(url, '_blank', 'noopener');
 }
 
+/**
+ * iPhone: opens another of Dan's apps by its URL scheme (e.g. shootplanner://), and the web
+ * version instead when that app isn't installed. iOS gives no error for a scheme nobody
+ * handles, so the fallback is: if Crowder Desk is still on screen shortly after, the app
+ * didn't open. On the desktop (or in a browser) it goes straight to the web version.
+ */
+export async function openAppOrWeb(scheme, webUrl) {
+  if (!(inTauri && isMobile)) return openUrl(webUrl);
+  let left = false;
+  const away = () => { if (document.visibilityState === 'hidden') left = true; };
+  const blur = () => { left = true; };
+  document.addEventListener('visibilitychange', away);
+  window.addEventListener('pagehide', blur);
+  window.addEventListener('blur', blur);
+  const done = () => {
+    document.removeEventListener('visibilitychange', away);
+    window.removeEventListener('pagehide', blur);
+    window.removeEventListener('blur', blur);
+  };
+  try {
+    await tauri.core.invoke('plugin:opener|open_url', { url: scheme });
+  } catch (e) {
+    console.warn('app not opened', e);
+    done();
+    return openUrl(webUrl);
+  }
+  setTimeout(() => {
+    done();
+    if (!left && document.visibilityState === 'visible') openUrl(webUrl);
+  }, 1500);
+}
+
 export function currentWindow() {
   return inTauri ? tauri.window.getCurrentWindow() : null;
 }
