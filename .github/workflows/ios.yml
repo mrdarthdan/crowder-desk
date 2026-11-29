@@ -45,6 +45,7 @@ jobs:
       - name: Add the widget to the Xcode project
         run: |
           python3 scripts/ios-add-widget.py
+          grep -n "ios-app\|SWIFT_VERSION\|WidgetKit" src-tauri/gen/apple/project.yml || true
           cd src-tauri/gen/apple && xcodegen generate --spec project.yml
 
       - name: Build (unsigned)
@@ -70,7 +71,9 @@ jobs:
           appex="$app/PlugIns/CrowderDeskWidget.appex"
           [ -d "$appex" ] || { echo "::error::The widget extension is missing from the app."; ls -la "$app"; exit 1; }
           exe="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
-          strings "$exe" | grep -q CrowderWidgetReloader || { echo "::error::ios-app/Sources (CrowderWidgetReloader) wasn't compiled into the app."; exit 1; }
+          # (no `strings | grep -q`: grep stopping early makes strings fail under pipefail)
+          strings "$exe" > /tmp/app-strings.txt
+          grep -q CrowderWidgetReloader /tmp/app-strings.txt || { echo "::error::ios-app/Sources (CrowderWidgetReloader) wasn't compiled into the app."; exit 1; }
           if [ -d "$app/Frameworks" ]; then
             find "$app/Frameworks" -maxdepth 1 \( -name '*.dylib' -o -name '*.framework' \) -exec codesign -f -s - {} \;
           fi
