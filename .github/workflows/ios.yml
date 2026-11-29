@@ -69,6 +69,8 @@ jobs:
           app=$(find pkg/Payload -maxdepth 1 -name '*.app' -type d -print -quit)
           appex="$app/PlugIns/CrowderDeskWidget.appex"
           [ -d "$appex" ] || { echo "::error::The widget extension is missing from the app."; ls -la "$app"; exit 1; }
+          exe="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          strings "$exe" | grep -q CrowderWidgetReloader || { echo "::error::ios-app/Sources (CrowderWidgetReloader) wasn't compiled into the app."; exit 1; }
           if [ -d "$app/Frameworks" ]; then
             find "$app/Frameworks" -maxdepth 1 \( -name '*.dylib' -o -name '*.framework' \) -exec codesign -f -s - {} \;
           fi
