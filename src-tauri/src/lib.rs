@@ -120,10 +120,11 @@ mod shared {
 fn reload_widgets() {
     #[cfg(target_os = "ios")]
     {
-        extern "C" {
-            fn crowder_reload_widgets();
+        use objc2::runtime::AnyClass;
+        // CrowderWidgetReloader is Swift compiled into the app (not into this library).
+        if let Some(cls) = AnyClass::get(c"CrowderWidgetReloader") {
+            let _: () = unsafe { objc2::msg_send![cls, reload] };
         }
-        unsafe { crowder_reload_widgets() };
     }
 }
 
