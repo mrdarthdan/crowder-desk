@@ -5,7 +5,7 @@ import {
   fetchRecipeIndex, fetchSections, fetchFavorites, fetchBriefing,
   fetchSky, fetchJobs, updateJob, vaultInfo, appendNote, momentFormat,
   esc, localDateKey, parseDay, hash,
-  KITCHEN_URL, BLOGPLAN_URL, PICKET_URL,
+  KITCHEN_URL, BLOGPLAN_URL, BENCHWRIGHT_APP, PICKET_URL,
 } from './api.js';
 import { weatherInfo, ui } from './icons.js';
 import { sunTimes, moonIllumination, moonTimes, phaseName, moonSvg, colorOutlook } from './sky.js';
@@ -56,6 +56,7 @@ function initChrome() {
     const t = e.target.closest('[data-open]');
     if (!t) return;
     if (t.dataset.open === 'shoot') return openAppOrWeb(SHOOT_APP, SHOOT_URL);
+    if (t.dataset.open === 'blogplan') return openAppOrWeb(BENCHWRIGHT_APP, BLOGPLAN_URL);
     const map = { blogplan: BLOGPLAN_URL, kitchen: KITCHEN_URL, picket: PICKET_URL, jobtracker: JOBTRACKER_URL };
     openUrl(map[t.dataset.open] || t.dataset.open);
   });

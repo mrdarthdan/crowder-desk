@@ -3,10 +3,10 @@
 A small desktop widget for Windows. It shows eight cards at a glance:
 
 - **Weather:** current conditions, today's high and low, wind, humidity, sunset time, and the next three days (Open-Meteo, no API key needed).
-- **Blog Plan:** your next unchecked tasks with due dates. Tick a box and it's marked done in Blog Plan too.
+- **Blog Plan:** your next unchecked tasks with due dates. These come from the Blog Plan program in Benchwright; tick a box and it's marked done there too. **Open** goes to the program; on iPhone it opens the Benchwright app if it's installed (through its `benchwright://` link), and the web version if it isn't.
 - **Today's recipe:** one recipe from Crowder Kitchen each day, with your favorites picked more often. "View recipe" opens the whole recipe in its own window. The shuffle button picks another. A recipe shown in the last 14 days isn't picked again unless nothing else fits your section filter.
 - **Light:** golden and blue hour for the next morning and evening, a color outlook for the next sunrise or sunset (from the high, mid and low cloud forecast), the moon's phase, rise and set, the next full or new moon, and the best night for stars in the coming week.
-- **Shoot Planner:** the best-scoring sunrise, sunset, blue hour or night session at your saved spots over the next day and a half, with its time window, the main reason for the score and any heat, wind or NWS alert; the next three runners-up; and your next planned outing with its packing progress. Scores use the same rules as the Shoot Planner (`src/shootsky.js` is a copy of the planner's `sky.js`). Needs the same sign-in as Blog Plan. **Open** (or tapping the card) goes to the planner. On iPhone it opens the Shoot Planner app if it's installed (through its `shootplanner://` link), and the web version on vPages if it isn't.
+- **Shoot Planner:** the best-scoring sunrise, sunset, blue hour or night session at your saved spots over the next day and a half, with its time window, the main reason for the score and any heat, wind or NWS alert; the next three runners-up; and your next planned outing with its packing progress. Scores use the same rules as the Shoot Planner (`src/shootsky.js` is a copy of the planner's `sky.js`). Needs the same sign-in as the Blog Plan card. **Open** (or tapping the card) goes to the planner. On iPhone it opens the Shoot Planner app if it's installed (through its `shootplanner://` link), and the web version on vPages if it isn't.
 - **Quick note:** type a line and press Enter to add it to today's Obsidian daily note (using your Daily Notes folder and date format) or to an inbox note. Notes can be added as timestamped bullets, tasks or plain bullets.
 - **Job search:** your open, starred, new and applied counts from the Job Tracker, starred reqs you haven't applied to (with a warning when the 1-month rule will drop them), and follow-ups that are due. Clicking a title opens the posting, and the **Applied** button marks it in the tracker. **Followed up** hides a follow-up for 7 days; it comes back sooner if the req moves to a new stage (callback or interview).
 - **Picket Station:** one story from the latest briefing. Arrows step through the rest; buttons open the sources or the full briefing.
@@ -24,7 +24,7 @@ It is a real Tauri app (the same stack as CrowderSphere), not a browser tab. It 
 - **The – button** (or Alt+F4) hides the widget to the tray. It keeps running.
 - **Settings** (gear icon):
   - Location search and °F/°C
-  - Blog Plan sign-in. It uses the same email and password as Blog Plan and Crowder Kitchen. Only a sign-in token is stored (in Windows Credential Manager), never the password.
+  - Blog Plan sign-in. It uses the same email and password as Benchwright and Crowder Kitchen. Only a sign-in token is stored (in Windows Credential Manager), never the password.
   - Which recipe sections to pick from, and whether to favor favorites
   - News desk: All, Defense, Space or Tech
   - Placement: On desktop (behind windows), Normal, or Always on top
@@ -33,7 +33,7 @@ It is a real Tauri app (the same stack as CrowderSphere), not a browser tab. It 
 
 Note: Win+D ("show desktop") hides any window, including this widget. Press Ctrl+Alt+Space or click the tray icon to bring it back.
 
-**Secrets:** the Blog Plan sign-in token and the Job Tracker key are kept in Windows Credential Manager (as `com.crowder.desk` entries), not in the widget's settings. Versions before 1.3 kept them in the widget's local storage; 1.3 moves them on first start.
+**Secrets:** the sign-in token and the Job Tracker key are kept in Windows Credential Manager (as `com.crowder.desk` entries), not in the widget's settings. Versions before 1.3 kept them in the widget's local storage; 1.3 moves them on first start.
 
 ## Building
 
@@ -97,14 +97,14 @@ The iPhone build includes a WidgetKit widget (`ios-widget/`). Add it like any wi
 
 A second widget, **Crowder Desk Plans** (medium, large, lock screen rectangle), shows your next Blog Plan tasks and Shoot Planner outing.
 
-The widget fetches its own data, asks iOS for a refresh every 15 minutes (iOS decides when, and may stretch it out), and refreshes right away whenever you open or switch back to Crowder Desk, so an outing planned in Shoot Planner or a task added in Blog Plan shows up as soon as you open the app. It keeps the last good data if a refresh fails. The app shares its location, units, news desk and Blog Plan session with the widget through `shared.json` in an App Group folder. The widget renews the session when it runs out and writes it back, and whichever side changed it last wins. Sideloading tools rename the App Group when they re-sign, so both look up the real name in the provisioning profile (Sideloadly) or `ALTAppGroups` (AltStore). If an install gets no App Group (some reports say Sideloadly with a free Apple ID grants none), Settings → Widget says so and the widget falls back to Mesa without the Plans data; installing with AltStore should fix that. The build ad-hoc signs the app and widget with `ios-widget/*.entitlements` so the tools see the request. Tauri has no setting for app extensions, so `scripts/ios-add-widget.py` adds the widget target to the generated Xcode project during the build.
+The widget fetches its own data, asks iOS for a refresh every 15 minutes (iOS decides when, and may stretch it out), and refreshes right away whenever you open or switch back to Crowder Desk, so an outing planned in Shoot Planner or a Blog Plan task added in Benchwright shows up as soon as you open the app. It keeps the last good data if a refresh fails. The app shares its location, units, news desk and sign-in session with the widget through `shared.json` in an App Group folder. The widget renews the session when it runs out and writes it back, and whichever side changed it last wins. Sideloading tools rename the App Group when they re-sign, so both look up the real name in the provisioning profile (Sideloadly) or `ALTAppGroups` (AltStore). If an install gets no App Group (some reports say Sideloadly with a free Apple ID grants none), Settings → Widget says so and the widget falls back to Mesa without the Plans data; installing with AltStore should fix that. The build ad-hoc signs the app and widget with `ios-widget/*.entitlements` so the tools see the request. Tauri has no setting for app extensions, so `scripts/ios-add-widget.py` adds the widget target to the generated Xcode project during the build.
 
 ## Where the data comes from
 
 | Card | Source | Access |
 |---|---|---|
 | Weather | `api.open-meteo.com` | public |
-| Blog Plan | Supabase `public.blogplan_tasks` | needs a Blog Plan member sign-in (RLS) |
+| Blog Plan | Supabase `public.wb_tasks` (Benchwright's Blog Plan program) | needs a Benchwright member sign-in (RLS) |
 | Recipe | Supabase `plico.recipes`, `plico.sections`, `plico.favorites` | public read; favorites need sign-in |
 | News | Supabase `public.news_briefings` (latest `briefing_date`) | public |
 | Light | `api.open-meteo.com` hourly cloud layers + sun/moon math in `src/sky.js` | public |

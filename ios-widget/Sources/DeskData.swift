@@ -159,7 +159,10 @@ enum Loader {
 
     // MARK: Blog Plan and Shoot Planner (signed in)
 
-    private struct TaskRow: Decodable { let title: String?; let section: String?; let due: String? }
+    // Blog Plan tasks live in Benchwright (wb_tasks under its "Blog Plan" program).
+    private static let blogProgram = "74f8a3b2-a1b1-41df-b64b-1cf3f9c6a80e"
+    private struct ProjectRow: Decodable { let name: String? }
+    private struct TaskRow: Decodable { let title: String?; let phase: String?; let due_date: String?; let project: ProjectRow? }
     private struct OutingRow: Decodable { let spot_id: String?; let date: String; let session: String? }
     private struct SpotRow: Decodable { let name: String }
 
@@ -171,14 +174,14 @@ enum Loader {
             return Plans(status: Shared.read()?.session == nil ? .signedOut : .offline)
         }
         let auth = ["Authorization": "Bearer \(token)"]
-        async let t = rest("blogplan_tasks?select=title,section,due&done=is.false&order=due.asc.nullslast,section_order.asc,sort.asc&limit=4", headers: auth)
+        async let t = rest("wb_tasks?select=title,phase,due_date,project:wb_projects!inner(name,program_id,status)&project.program_id=eq.\(blogProgram)&project.status=neq.archived&status=neq.done&order=due_date.asc.nullslast,sort.asc&limit=4", headers: auth)
         async let o = rest("shoot_outings?select=spot_id,date,session&status=eq.planned&date=gte.\(dayKey(Date()))&order=date.asc&limit=1", headers: auth)
         let taskData = await t, outingData = await o
         guard let taskData = taskData,
               let rows = try? JSONDecoder().decode([TaskRow].self, from: taskData) else { return Plans(status: .offline) }
         let tasks = rows.compactMap { r -> PlanTask? in
             guard let title = r.title, !title.isEmpty else { return nil }
-            return PlanTask(title: title, section: r.section, due: r.due)
+            return PlanTask(title: title, section: r.phase ?? r.project?.name, due: r.due_date)
         }
         var outing: Outing?
         if let outingData = outingData,

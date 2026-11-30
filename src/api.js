@@ -4,7 +4,10 @@ export const SUPABASE_URL = 'https://htkbjbfjipbrzidnafrs.supabase.co';
 // Publishable (public) key — safe to ship; row-level security decides what it can read.
 export const SUPABASE_KEY = 'sb_publishable_XhiTniGMnL449MnIPNAGtw_7Hvi_T9i';
 export const KITCHEN_URL = 'https://darthdan.vpages.site/crowder-kitchen/';
-export const BLOGPLAN_URL = 'https://darthdan.vpages.site/blog-plan/';
+// Blog Plan lives in Benchwright now, as the "Blog Plan" program.
+export const BLOG_PROGRAM = '74f8a3b2-a1b1-41df-b64b-1cf3f9c6a80e';
+export const BLOGPLAN_URL = `https://darthdan.vpages.site/benchwright/#/prog/${BLOG_PROGRAM}`;
+export const BENCHWRIGHT_APP = 'benchwright://';
 export const PICKET_URL = 'https://darthdan.vpages.site/news-briefing/';
 
 const tauri = window.__TAURI__;
@@ -441,20 +444,27 @@ export async function searchPlaces(q) {
   return (await r.json()).results || [];
 }
 
-export function fetchTasks(limit) {
-  return rest(
-    `blogplan_tasks?select=id,section,title,notes,due,done&done=is.false` +
-    `&order=due.asc.nullslast,section_order.asc,sort.asc&limit=${limit}`
+/** Open tasks from Benchwright's Blog Plan program, soonest due first. */
+export async function fetchTasks(limit) {
+  const rows = await rest(
+    'wb_tasks?select=id,title,notes,due_date,phase,project:wb_projects!inner(name,program_id,status)' +
+    `&project.program_id=eq.${BLOG_PROGRAM}&project.status=neq.archived&status=neq.done` +
+    `&order=due_date.asc.nullslast,sort.asc&limit=${limit}`
   );
+  // Weekly posts are grouped by their week (the task's section); other projects by name.
+  return rows.map((t) => ({
+    id: t.id, title: t.title, notes: t.notes, due: t.due_date, done: false,
+    section: t.phase || t.project?.name || null,
+  }));
 }
 
 export function setTaskDone(id, done) {
-  return rest(`blogplan_tasks?id=eq.${encodeURIComponent(id)}`, {
+  return rest(`wb_tasks?id=eq.${encodeURIComponent(id)}`, {
     method: 'PATCH',
     prefer: 'return=minimal',
     body: done
-      ? { done: true, progress: 100, done_at: new Date().toISOString() }
-      : { done: false, progress: 0, done_at: null },
+      ? { status: 'done', done_at: new Date().toISOString() }
+      : { status: 'todo', done_at: null },
   });
 }
 
