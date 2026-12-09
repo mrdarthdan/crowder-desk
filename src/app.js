@@ -1257,13 +1257,13 @@ function initUpdates() {
   $('#btn-update-check').addEventListener('click', () => checkUpdate(true));
   if (!inTauri) { $('#btn-update-check').disabled = true; return; }
   window.__TAURI__.app.getVersion().then((v) => { $('#app-version').textContent = `Crowder Desk ${v}`; }).catch(() => {});
-  setTimeout(checkUpdate, 30_000); // give the network a moment after Windows starts
+  setTimeout(checkUpdate, 30_000); // give the network a moment after sign-in
   setInterval(checkUpdate, 6 * 60 * MIN);
 }
 
 /* ================= go ================= */
 
-// Secrets first: the Blog Plan session and Job Tracker key come from Credential Manager.
+// Secrets first: the Blog Plan session and Job Tracker key come from the system keychain.
 {
   const { jobsKey } = await initSecrets(settings.jobs.key);
   settings.jobs.key = jobsKey;

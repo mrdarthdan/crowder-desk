@@ -10,7 +10,7 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 use tauri_plugin_updater::UpdaterExt;
 use tauri_plugin_window_state::StateFlags;
 
-/* ---------------- secrets (Windows Credential Manager) ---------------- */
+/* ---------------- secrets (Windows Credential Manager / KDE Wallet) ---------------- */
 
 const SECRET_SERVICE: &str = "com.crowder.desk";
 
@@ -72,8 +72,23 @@ struct VaultInfo {
     daily_format: String,
 }
 
+/// Expands a leading `~` to the home folder (Linux settings use `~/Documents/...`).
+fn expand_home(path: &str) -> PathBuf {
+    let path = path.trim();
+    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"));
+    if let Some(home) = home {
+        if path == "~" {
+            return PathBuf::from(home);
+        }
+        if let Some(rest) = path.strip_prefix("~/") {
+            return PathBuf::from(home).join(rest);
+        }
+    }
+    PathBuf::from(path)
+}
+
 fn vault_root(vault: &str) -> Result<PathBuf, String> {
-    let root = PathBuf::from(vault.trim());
+    let root = expand_home(vault);
     if !root.join(".obsidian").is_dir() {
         return Err("That folder isn't an Obsidian vault (no .obsidian folder in it).".into());
     }
@@ -159,7 +174,7 @@ fn show_main(app: &AppHandle) {
     }
 }
 
-/// Ctrl+Alt+Space: bring the widget up (even after Win+D) with the cursor in Quick note.
+/// Ctrl+Alt+Space: bring the widget up (even after Win+D / Peek at Desktop) with the cursor in Quick note.
 fn summon_shortcut() -> Shortcut {
     Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Space)
 }

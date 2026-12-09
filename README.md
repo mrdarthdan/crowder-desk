@@ -1,6 +1,6 @@
 # Crowder Desk
 
-A small desktop widget for Windows. It shows eight cards at a glance:
+A small desktop widget for Windows and Kubuntu (KDE Plasma). It shows eight cards at a glance:
 
 - **Weather:** current conditions, today's high and low, wind, humidity, sunset time, and the next three days (Open-Meteo, no API key needed).
 - **Blog Plan:** your next unchecked tasks with due dates. These come from the Blog Plan program in Benchwright; tick a box and it's marked done there too. **Open** goes to the program in Benchwright.
@@ -35,6 +35,21 @@ Note: Win+D ("show desktop") hides any window, including this widget. Press Ctrl
 
 **Secrets:** the sign-in token and the Job Tracker key are kept in Windows Credential Manager (as `com.crowder.desk` entries), not in the widget's settings. Versions before 1.3 kept them in the widget's local storage; 1.3 moves them on first start.
 
+## On Kubuntu
+
+Each release has two Linux downloads:
+
+- **`Crowder.Desk_<version>_amd64.AppImage`** (recommended): updates itself like the Windows app. Save it to `~/Applications`, then `chmod +x` it (or Properties → Permissions → Is executable) and run it. Turn on "Start Crowder Desk when I sign in" in Settings so it comes back after a reboot.
+- **`Crowder.Desk_<version>_amd64.deb`**: installs system-wide with `sudo apt install ./Crowder.Desk_<version>_amd64.deb` and shows up in the app launcher. Update it by installing the next .deb.
+
+Differences from Windows:
+
+- **Secrets** go in KDE Wallet (through the Secret Service) instead of Credential Manager. The first time, KDE may ask you to open or create a wallet.
+- **Obsidian vault** defaults to `~/Documents/Obsidian/Dan Crowder`; change it under Settings if your vault is elsewhere.
+- **Wayland:** Plasma's Wayland session doesn't let apps keep themselves behind other windows, remember their position, or grab a global shortcut, so Crowder Desk runs under XWayland to keep all three. For **Ctrl+Alt+Space** to work while another app has focus, set System Settings → Security & Privacy → Legacy X11 App Support → "As above, plus any key typed while the Control, Alt, or Meta keys are pressed". Set `CROWDER_DESK_WAYLAND=1` to run it as a native Wayland app instead.
+- **Tray icon:** clicking it opens its menu (Show / hide, Refresh, Settings, Quit); Linux trays don't pass a plain left-click through.
+- Peek at Desktop (Meta+D) hides the widget like Win+D does; Ctrl+Alt+Space brings it back.
+
 ## Building
 
 You need Node.js and Rust (`rustup`). You already have both from CrowderSphere.
@@ -47,9 +62,11 @@ npm run build    # make the installers
 
 The installers are written to `src-tauri\target\release\bundle\nsis\` (a setup `.exe`) and `...\bundle\msi\`.
 
+On Kubuntu, install the build libraries once (`sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev libxdo-dev patchelf build-essential`), then `npm run build -- --bundles deb,appimage`; the packages land in `src-tauri/target/release/bundle/deb/` and `.../appimage/`.
+
 ### Or let GitHub build it
 
-Under **Actions → Build Windows installer → Run workflow**, start a build and download the installer from the run's artifacts.
+Under **Actions → Build desktop installers → Run workflow**, start a build and download the installers from the run's artifacts (`crowder-desk-windows` and `crowder-desk-linux`).
 
 ### Releasing a version
 

@@ -12,6 +12,7 @@ export const PICKET_URL = 'https://darthdan.vpages.site/news-briefing/';
 
 const tauri = window.__TAURI__;
 export const inTauri = !!tauri;
+export const isLinux = /Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
 
 /* ---------------- settings ---------------- */
 
@@ -24,7 +25,8 @@ export const DEFAULTS = {
   order: ['weather', 'light', 'shoot', 'note', 'blog', 'jobs', 'recipe', 'news'],
   jobs: { url: '', key: '' },
   obsidian: {
-    vault: 'C:\\Users\\dan\\Documents\\Obsidian\\Dan Crowder',
+    // ~ is expanded on the Rust side.
+    vault: isLinux ? '~/Documents/Obsidian/Dan Crowder' : 'C:\\Users\\dan\\Documents\\Obsidian\\Dan Crowder',
     target: 'daily', // daily | inbox
     inbox: 'Inbox.md',
     style: 'time', // time ("- 14:05 text") | task ("- [ ] text") | plain ("- text")
@@ -52,7 +54,7 @@ export function loadSettings() {
   }
 }
 export function saveSettings(s) {
-  // The Job Tracker key lives in Windows Credential Manager, never in settings.
+  // The Job Tracker key lives in the system keychain (Credential Manager / KDE Wallet), never in settings.
   localStorage.setItem('cd.settings', JSON.stringify({ ...s, jobs: { ...s.jobs, key: '' } }));
 }
 
@@ -87,7 +89,8 @@ export function currentWindow() {
 }
 
 /* ---------------- secrets ---------------- */
-// In the desktop app these live in Windows Credential Manager (via the Rust side).
+// In the desktop app these live in Windows Credential Manager or, on Linux, the
+// Secret Service (KDE Wallet on Kubuntu), via the Rust side.
 // In a plain browser (development only) they fall back to localStorage.
 
 const secrets = {};
